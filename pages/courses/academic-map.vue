@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type {
   AcademicCourseRecord,
-  AcademicMapSummary,
   AcademicProfile,
 } from '~/types/academic-map'
 import type { CartCourse, SemesterInfo } from '~/utils/scheduler'
@@ -34,10 +33,9 @@ const {
   removeFromCart,
 } = useScheduler()
 
-const summary = ref<AcademicMapSummary | null>(null)
+const { summary, isLoading, loadError, loadSummary, resetSummary } = useAcademicSummary(fetchSummary)
 const semesters = ref<SemesterInfo[]>([])
 const plannerCourses = ref<CartCourse[]>([])
-const isLoading = ref(false)
 const isLoadingPlanner = ref(false)
 const isSavingProfile = ref(false)
 const isParsing = ref(false)
@@ -107,18 +105,6 @@ const setMessage = (_message = '') => {
 
 const setError = (message: string) => {
   errorMessage.value = message
-}
-
-const loadSummary = async () => {
-  if (!isLoggedIn.value) return
-  try {
-    isLoading.value = true
-    summary.value = await fetchSummary()
-  } catch (error) {
-    setError(t('academicMap.errors.load'))
-  } finally {
-    isLoading.value = false
-  }
 }
 
 const refreshPlannerCart = async () => {
@@ -306,18 +292,19 @@ const handleSelectMajor = (major: string) => {
   activeMajor.value = major
 }
 
-watch(isLoggedIn, value => {
-  if (!value) {
+onMounted(() => {
+  watch(() => isLoggedIn.value ? user.value?.id : null, id => {
+    resetSummary()
     plannerCourses.value = []
-    return
-  }
-  loadPlannerContext()
+    errorMessage.value = ''
+    activeMajor.value = null
+    if (id == null) return
+    loadSummary()
+    loadPlannerContext()
+  }, { immediate: true })
 })
 
-onMounted(() => {
-  loadSummary()
-  loadPlannerContext()
-})
+onBeforeUnmount(resetSummary)
 
 useHead({
   title: computed(() => t('academicMap.metaTitle')),
@@ -341,12 +328,17 @@ useHead({
         {{ errorMessage }}
       </div>
 
-      <div v-if="isLoading && !summary" class="am-loading">
-        <div class="am-spinner"></div>
+      <div v-if="loadError" class="am-card am-load-error" role="alert">
+        <span>{{ loadError === 'timeout' ? t('academicMap.errors.timeout') : t('academicMap.errors.load') }}</span>
+        <button type="button" class="am-outline-btn" @click="loadSummary">{{ t('common.retry') }}</button>
+      </div>
+
+      <div v-if="isLoading && !summary" role="status" class="am-loading">
+        <div class="am-spinner" aria-hidden="true"></div>
         <span>{{ t('academicMap.loading') }}</span>
       </div>
 
-      <template v-else>
+      <template v-if="summary">
         <AcademicMapTargetMajorEditor
           :cohort="profile.cohort"
           :target-majors="profile.target_majors"
@@ -573,6 +565,24 @@ useHead({
   }
 }
 
+.am-load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+
+  button {
+    min-height: 44px;
+    color: var(--interactive-active-text);
+
+    &:hover { background: var(--surface-secondary); }
+    &:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
+  }
+}
+
 .am-loading,
 .am-empty {
   align-items: center;
@@ -590,6 +600,10 @@ useHead({
   border-top-color: var(--interactive-primary);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .am-spinner { animation: none; }
 }
 
 @keyframes spin {
