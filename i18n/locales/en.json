@@ -2149,6 +2149,7 @@
       "recordsCleared": "Cleared {count} course records."
     },
     "errors": {
+      "timeout": "Degree Progress took too long to load. Please try again.",
       "load": "Failed to load Degree Progress. Please try again later.",
       "profile": "Failed to save target majors. Please try again later.",
       "parse": "Failed to parse the pasted content.",

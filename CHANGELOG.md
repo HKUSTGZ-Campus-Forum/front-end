@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+- 学业进度在加载超过 15 秒或请求失败时提供重试入口。首次加载失败时不再显示空白记录表单，刷新失败时保留已加载的内容。
+
 - Retired direct public community URLs (including localized post, gugu, feedback and activity links) with server and client redirects; replaced footer community navigation with announcements and removed community rules.
 
 - Replaced the homepage post feed with bilingual administrator-published announcements and four labelled historical notices; removed homepage gugu and the main sidebar community entry while retaining forum data.

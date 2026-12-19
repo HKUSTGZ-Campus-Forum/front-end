@@ -26,6 +26,8 @@ Backend reads expand abbreviated course codes, square brackets and explicitly en
 
 ## Academic map
 
+Degree Progress waits up to 15 seconds for the authenticated summary, including token refresh. A failed first load shows a retry action without mounting editable records. A failed refresh retains the previous summary. Requests are cancelled on account change and navigation.
+
 [useAcademicMap](../../composables/useAcademicMap.ts), [typed records](../../types/academic-map.ts), [manual import parsing](../../utils/academicMapManualImport.ts) and [academic components](../../components/academic-map) render backend requirement evaluation and course-history import. Preserve target major/cohort, repeated-course state, grade/credit meaning and incomplete requirement explanations. Avoid recoding backend allocation rules in view components.
 
 ## Verify and update
