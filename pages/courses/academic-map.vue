@@ -361,6 +361,7 @@ useHead({
             :parsing="isParsing"
             :saving="isSavingImport"
             :existing-records="records"
+            :semester-ids="semesters.map(semester => semester.id)"
             :draft-storage-key="importDraftStorageKey"
             @parse="handleParse"
             @save="handleImportSave"

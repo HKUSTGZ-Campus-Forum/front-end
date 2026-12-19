@@ -85,20 +85,22 @@ export function termLabelFromCode(termCode: string | null | undefined) {
   return `${startYear}-${endYearShort} ${season}`
 }
 
-export const ACADEMIC_MAP_MANUAL_TERM_OPTIONS: AcademicMapManualTermOption[] = [
-  '2310',
-  '2320',
-  '2330',
-  '2340',
-  '2410',
-  '2420',
-  '2430',
-  '2440',
-  '2510',
-  '2520',
-  '2530',
-  '2540',
-].map(termCode => ({ value: termCode, label: termLabelFromCode(termCode) || termCode }))
+// The scheduler only lists terms with offerings. Keep historical terms selectable
+// even when they have no offerings or the scheduler is temporarily unavailable.
+const MANUAL_TERM_FALLBACK = [
+  '2310', '2320', '2330', '2340',
+  '2410', '2420', '2430', '2440',
+  '2510', '2520', '2530', '2540',
+  '2610',
+]
+
+export function buildAcademicMapManualTermOptions(additionalCodes: string[] = []): AcademicMapManualTermOption[] {
+  const codes = new Set([...MANUAL_TERM_FALLBACK, ...additionalCodes.map(code => String(code).trim())])
+  return [...codes].sort().flatMap(value => {
+    const label = termLabelFromCode(value)
+    return label ? [{ value, label }] : []
+  })
+}
 
 const compactCourseCode = (value: string) => value.replace(/\s+/g, '').toUpperCase()
 
