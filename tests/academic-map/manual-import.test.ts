@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ACADEMIC_MAP_MANUAL_TERM_OPTIONS,
+  buildAcademicMapManualTermOptions,
   buildAcademicMapDraftStoragePayload,
   buildAcademicMapPickerActionState,
   buildAcademicMapPickerDraftFromImportRows,
@@ -102,8 +102,9 @@ describe('academic map manual import helpers', () => {
     })
   })
 
-  it('offers manual import terms as scheduler semester ids', () => {
-    expect(ACADEMIC_MAP_MANUAL_TERM_OPTIONS.map(option => option.value)).toEqual([
+  it('keeps historical terms and Fall 2026 available even without scheduler data', () => {
+    const options = buildAcademicMapManualTermOptions()
+    expect(options.map(option => option.value)).toEqual([
       '2310',
       '2320',
       '2330',
@@ -116,11 +117,33 @@ describe('academic map manual import helpers', () => {
       '2520',
       '2530',
       '2540',
+      '2610',
     ])
-    expect(ACADEMIC_MAP_MANUAL_TERM_OPTIONS[7]).toEqual({
+    expect(options[7]).toEqual({
       value: '2440',
       label: '2024-25 Summer',
     })
+  })
+
+  it('merges published semesters and restored selections without duplicates or invalid codes', () => {
+    const options = buildAcademicMapManualTermOptions(['2630', '2610', '2630', '', '2690', '2620', 'oops'])
+    expect(options.slice(-4)).toEqual([
+      { value: '2540', label: '2025-26 Summer' },
+      { value: '2610', label: '2026-27 Fall' },
+      { value: '2620', label: '2026-27 Winter' },
+      { value: '2630', label: '2026-27 Spring' },
+    ])
+  })
+
+  it('round-trips Fall 2026 through manual selection, SIS import and grouping', () => {
+    const [course] = normalizeAcademicMapCatalogCourses([
+      { course_code: 'UFUG 1103', course_title: 'Calculus II', credits: 3 },
+    ])
+    const record = buildAcademicMapManualRecord(course, { termCode: '2610', status: 'in_progress' })
+    expect(record).toMatchObject({ term_code: '2610', term_label: '2026-27 Fall', status: 'in_progress' })
+    const draft = buildAcademicMapPickerDraftFromImportRows([{ ...record, term_code: undefined }])
+    expect(draft.items[0].meta.termCode).toBe('2610')
+    expect(buildAcademicMapRecordGroups([record], 'No term')[0].term).toBe('2026-27 Fall')
   })
 
   it('adds the selected manual import term to the record', () => {
