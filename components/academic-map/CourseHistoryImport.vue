@@ -5,6 +5,7 @@ const props = defineProps<{
   parsing?: boolean
   saving?: boolean
   existingRecords?: AcademicCourseRecord[]
+  semesterIds?: string[]
   draftStorageKey?: string
 }>()
 
@@ -83,6 +84,7 @@ defineExpose({ setRows })
       :visible="pickerVisible"
       :saving="props.saving"
       :existing-records="props.existingRecords || []"
+      :semester-ids="props.semesterIds"
       :draft-storage-key="props.draftStorageKey"
       @close="pickerVisible = false"
       @save="savePickedCourses"

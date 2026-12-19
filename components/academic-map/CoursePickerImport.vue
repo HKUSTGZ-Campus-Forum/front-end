@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AcademicCourseRecord } from '~/types/academic-map'
 import {
-  ACADEMIC_MAP_MANUAL_TERM_OPTIONS,
+  buildAcademicMapManualTermOptions,
   buildAcademicMapDraftStoragePayload,
   buildAcademicMapManualRecord,
   buildAcademicMapPickerActionState,
@@ -18,6 +18,7 @@ const props = defineProps<{
   visible: boolean
   saving?: boolean
   existingRecords?: AcademicCourseRecord[]
+  semesterIds?: string[]
   draftStorageKey?: string
 }>()
 
@@ -75,6 +76,11 @@ const actionState = computed(() => buildAcademicMapPickerActionState({
   importCount: selectedList.value.length,
   removalCount: pendingRemovalList.value.length,
 }))
+
+const termOptions = computed(() => buildAcademicMapManualTermOptions([
+  ...(props.semesterIds || []),
+  ...Array.from(selectedMeta.value.values(), meta => meta.termCode),
+]))
 
 const missingTermCount = computed(() => selectedList.value.filter(course => !selectedTerm(course)).length)
 
@@ -384,7 +390,7 @@ defineExpose({ mergeImportedRows, restoreDraft })
 	                      >
                         <option value="" disabled>{{ t('academicMap.import.picker.termPlaceholder') }}</option>
                         <option
-                          v-for="term in ACADEMIC_MAP_MANUAL_TERM_OPTIONS"
+                          v-for="term in termOptions"
                           :key="term.value"
                           :value="term.value"
                         >

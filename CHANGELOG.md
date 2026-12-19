@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+- 学业进度手动选课支持 2026-27 Fall，并自动补充排课系统发布的新学期，保留历史学期和草稿选择。
+
 - 学业进度在加载超过 15 秒或请求失败时提供重试入口。首次加载失败时不再显示空白记录表单，刷新失败时保留已加载的内容。
 
 - Retired direct public community URLs (including localized post, gugu, feedback and activity links) with server and client redirects; replaced footer community navigation with announcements and removed community rules.
