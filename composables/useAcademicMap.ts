@@ -16,8 +16,8 @@ export function useAcademicMap() {
     return await response.json() as { rows: AcademicCourseRecord[]; count: number }
   }
 
-  const fetchSummary = async () => {
-    const response = await fetchWithAuth(getApiUrl('/api/academic-map/summary'))
+  const fetchSummary = async (signal?: AbortSignal) => {
+    const response = await fetchWithAuth(getApiUrl('/api/academic-map/summary'), { signal })
     if (!response.ok) throw new Error('Failed to load academic map')
     return await response.json() as AcademicMapSummary
   }
