@@ -1,5 +1,6 @@
 import {
   TIME_SLOTS,
+  matchesMainBundle,
   schedulerLecturesOverlap,
   type CartCourse,
   type PlanSelection,
@@ -506,6 +507,7 @@ export function buildSchedulerOptimizerCourses(
         const next: PartialOption[] = []
         for (const partial of partials) {
           for (const entry of available) {
+            if (!matchesMainBundle(source.course, layer, entry.bundleId, partial.selections)) continue
             // A standard layer bundle is an atomic API choice. Preserve the
             // existing scheduler's semantics by checking it only against
             // bundles chosen earlier, not lectures inside the same bundle.
