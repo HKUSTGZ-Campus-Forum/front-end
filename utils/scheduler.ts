@@ -78,6 +78,8 @@ export interface CourseSelectionPolicy {
   kind: 'layer' | 'module'
   groups: SchedulerSelectionGroup[]
   modules: SchedulerModule[]
+  // layer → bundle → required lecture bundle in layer 0
+  required_main_bundles?: Record<number, Record<number, number>>
 }
 
 /** Keep the official section name intact so alternatives such as LA2A/LA2B
@@ -590,6 +592,21 @@ export interface PlanSelection {
   layer: number
 }
 
+// Both solvers visit layer 0 before dependent labs and tutorials.
+export function matchesMainBundle(
+  course: CartCourse,
+  layer: number,
+  bundleId: number,
+  selected: readonly (Pick<PlanSelection, 'layer' | 'bundleId'> & { courseIndex?: number })[],
+  courseIndex?: number,
+): boolean {
+  const required = course.selection_policy?.required_main_bundles?.[layer]?.[bundleId]
+  return required === undefined || selected.some(selection =>
+    selection.layer === 0 && selection.bundleId === required
+    && (courseIndex === undefined || selection.courseIndex === courseIndex),
+  )
+}
+
 export const SCHEDULER_PLAN_LIMIT = 1000
 export const SCHEDULER_SEARCH_NODE_LIMIT = 100_000
 
@@ -838,6 +855,10 @@ export function solvePlans(
         return true
       }
       searchNodes += 1
+      const { courseIndex } = choices[index]
+      if (option.selections.some(selection => !matchesMainBundle(
+        courseList[courseIndex], selection.layer, selection.bundleId, selected, courseIndex,
+      ))) continue
       if (!canPlace(option.lectures)) continue
       for (const lecture of option.lectures) {
         if (!bucket.has(lecture.day)) bucket.set(lecture.day, [])

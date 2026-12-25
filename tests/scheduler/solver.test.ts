@@ -1,3 +1,4 @@
+import { buildSchedulerOptimizerCourses } from '../../utils/schedulerOptimizer'
 import { describe, expect, it } from 'vitest'
 import {
   SCHEDULER_PLAN_LIMIT,
@@ -57,6 +58,25 @@ function course(
 const noBans = () => Array.from({ length: 7 }, () => Array(8).fill(false))
 
 describe('solvePlans', () => {
+  it('keeps each A/B lab with its own lecture in both solvers', () => {
+    const bundles = (count: number) => Array.from({ length: count }, (_, i) => ({ id: i + 1, lectures: [] }))
+    const paired = course('UFUG2602', { 0: bundles(6), 1: bundles(12) })
+    paired.selection_policy = {
+      kind: 'layer', groups: [], modules: [],
+      required_main_bundles: { 1: Object.fromEntries(bundles(12).map(b => [b.id, Math.ceil(b.id / 2)])) },
+    }
+    const other = course('OTHER', { 0: bundles(1) })
+    const plans = solvePlans([other, paired], noBans()).plans
+    expect(plans).toHaveLength(12)
+    for (const [, main, lab] of plans) expect(main.bundleId).toBe(Math.ceil(lab.bundleId / 2))
+    const ranked = () => buildSchedulerOptimizerCourses([paired], noBans(), ['UFUG2602'])[0].options
+    expect(ranked()).toHaveLength(12)
+    paired.layers[0][0].enabled = false
+    paired.layers[1].forEach(b => { b.enabled = b.id <= 2 })
+    expect(solvePlans([other, paired], noBans()).plans).toHaveLength(0)
+    expect(ranked()).toHaveLength(0)
+  })
+
   it('selects M01 plus any two CTDL electives without treating teaching layers as choice groups', () => {
     const ctdl = course('UCUG1000', {
       0: [{ id: 1, lectures: [] }],
