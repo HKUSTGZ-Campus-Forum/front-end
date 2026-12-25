@@ -35,3 +35,9 @@ Degree Progress waits up to 15 seconds for the authenticated summary, including 
 ## Verify and update
 
 Use `tests/scheduler/`, [course tests](../../tests/courses), [graph tests](../../tests/course-universe), and [academic import tests](../../tests/academic-map). Check affected UI in both themes/languages and guest/authenticated modes. For calendar edits verify actual event sets/times, not only file download. Update the backend API reference if request/response, source authority or saved-plan semantics change.
+
+### Paired sections / 关联班别
+
+Both solvers process layer 0 first. An optional `selection_policy.required_main_bundles[layer][bundle]` specifies the required layer-0 bundle in the same course. Independent layers remain unrestricted. See `tests/scheduler/solver.test.ts`.
+
+普通和偏好排课都先选第 0 层的主班，再按同一门课的关联条件筛选实验或习题班。独立分层不受影响。
