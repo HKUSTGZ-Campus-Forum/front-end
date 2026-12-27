@@ -969,17 +969,23 @@ async function startNewPlan() {
 
     <div v-if="planActionMessage" class="dashboard__notice dashboard__notice--success" role="status">
       <span>{{ planActionMessage }}</span>
-      <button type="button" :aria-label="t('scheduler.close')" @click="planActionMessage = ''">&times;</button>
+      <button type="button" class="dashboard__notice-close" :aria-label="t('scheduler.close')" @click="planActionMessage = ''">
+        <Icon name="lucide:x" aria-hidden="true" />
+      </button>
     </div>
 
     <div v-if="planActionError && !showPlanDialog" class="dashboard__notice dashboard__notice--error" role="alert">
       <span>{{ planActionError }}</span>
-      <button type="button" :aria-label="t('scheduler.close')" @click="planActionError = ''">&times;</button>
+      <button type="button" class="dashboard__notice-close" :aria-label="t('scheduler.close')" @click="planActionError = ''">
+        <Icon name="lucide:x" aria-hidden="true" />
+      </button>
     </div>
 
     <div v-if="!isLoggedIn && showGuestHint && !planMessage" class="dashboard__notice dashboard__notice--warning">
       <span>{{ t('scheduler.guestHint') }}</span>
-      <button type="button" :aria-label="t('scheduler.close')" @click="showGuestHint = false">&times;</button>
+      <button type="button" class="dashboard__notice-close" :aria-label="t('scheduler.close')" @click="showGuestHint = false">
+        <Icon name="lucide:x" aria-hidden="true" />
+      </button>
     </div>
 
     <div v-if="cartLoadError" class="dashboard__notice dashboard__notice--error" role="alert">
@@ -1532,8 +1538,6 @@ async function startNewPlan() {
     }
 
     button {
-      width: 26px;
-      height: 26px;
       border: 1px solid transparent;
       border-radius: 999px;
       background: transparent;
@@ -1547,12 +1551,22 @@ async function startNewPlan() {
       }
     }
 
+    &-close {
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      line-height: 1;
+    }
+
     &--error {
       background: color-mix(in srgb, var(--semantic-error) 10%, var(--surface-primary));
       border-color: color-mix(in srgb, var(--semantic-error) 24%, var(--border-secondary));
       color: var(--text-primary);
 
-      button {
+      button:not(.dashboard__notice-close) {
         width: auto;
         height: 32px;
         padding: 0 12px;
@@ -1847,9 +1861,12 @@ async function startNewPlan() {
     }
 
     &__notice {
-      align-items: flex-start;
       justify-content: space-between;
       text-align: left;
+
+      &:not(:has(.dashboard__notice-close)) {
+        align-items: flex-start;
+      }
     }
 
     &__timetable-card {

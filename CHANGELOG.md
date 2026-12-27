@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+- 排课助手提示条的关闭图标在桌面和手机上均居中显示。
+
 - 排课助手的普通排课与偏好排课均按讲课班匹配可选实验班，避免春季 UFUG2602 跨班组合。 Both solvers respect lecture-specific lab alternatives.
 
 - 学业进度手动选课支持 2026-27 Fall，并自动补充排课系统发布的新学期，保留历史学期和草稿选择。
